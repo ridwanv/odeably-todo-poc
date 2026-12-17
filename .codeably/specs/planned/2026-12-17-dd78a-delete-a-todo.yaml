@@ -1,9 +1,23 @@
 spec: 2026-12-17-dd78a
-goal: Delete a todo
+goal: Let users remove a todo item from the list by clicking a per-item delete button with an accessible label.
 repos:
-- odeably-todo-poc
-scope:
-  in: Ticket 6, segment(s) 1, 2, 3 — carried verbatim in 2026-12-17-dd78a-delete-a-todo.md
-decisions:
-- key: Derived from ticket 6 by agent-smith. The verbatim naming rules, forbidden APIs and code templates this spec must honour are carried byte-identical in 2026-12-17-dd78a-delete-a-todo.md — read it, never a summary of it.
-done: []
+  - odeably-todo-poc
+steps:
+  - id: models
+    do: Add a TodoItem record in src/TodoApp/Models/
+  - id: service-layer
+    do: Add ITodoListState interface in src/TodoApp/Contracts/ and TodoListState in src/TodoApp/Services/ seeded with three items
+  - id: di-registration
+    do: Register TodoListState as Scoped<ITodoListState> in Program.cs
+  - id: razor-imports
+    do: Update _Imports.razor to expose TodoApp.Contracts and TodoApp.Models
+  - id: home-page
+    do: Rewrite Home.razor to inject ITodoListState, render items in a list each with a delete button whose aria-label names the item
+  - id: unit-tests
+    do: Add TodoListStateTests covering delete of one item out of several
+  - id: integration-tests
+    do: Add integration test in HomePageTests verifying accessible delete button labels
+done:
+  - Each rendered list item has a delete button with aria-label naming the item
+  - Clicking delete removes the item from the rendered list immediately
+  - Tests cover deleting one item out of several
