@@ -8,10 +8,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var dbPath = Path.Combine(builder.Environment.ContentRootPath, "todos.db");
+const string DbFileName = "todos.db";
+var dbPath = Path.Combine(builder.Environment.ContentRootPath, DbFileName);
 builder.Services.AddDbContext<TodoDbContext>(options =>
     options.UseSqlite($"Data Source={dbPath}"));
-builder.Services.AddTransient<ITodoStore, TodoStore>();
+builder.Services.AddScoped<ITodoStore, TodoStore>();
 
 var app = builder.Build();
 
