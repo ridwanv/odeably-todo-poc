@@ -1,0 +1,9 @@
+spec: 2026-12-17-bb3ea
+goal: Todo item model and in-memory store
+repos:
+- odeably-todo-poc
+scope:
+  in: Ticket 2, segment(s) 1, 2, 3, 4 — carried verbatim in 2026-12-17-bb3ea-todo-item-model-and-in-memory-store.md
+decisions:
+- key: Derived from ticket 2 by agent-smith. The verbatim naming rules, forbidden APIs and code templates this spec must honour are carried byte-identical in 2026-12-17-bb3ea-todo-item-model-and-in-memory-store.md — read it, never a summary of it.
+done: []
