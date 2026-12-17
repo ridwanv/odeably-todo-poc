@@ -1,0 +1,100 @@
+spec: 2026-12-17-dd78a
+goal: Let users remove a todo item from the list by clicking a per-item delete button with an accessible label.
+repos:
+  - odeably-todo-poc
+steps:
+  - id: models
+    do: Add a TodoItem record in src/TodoApp/Models/
+  - id: service-layer
+    do: Add ITodoListState interface in src/TodoApp/Contracts/ and TodoListState in src/TodoApp/Services/ seeded with three items
+  - id: di-registration
+    do: Register TodoListState as Scoped<ITodoListState> in Program.cs
+  - id: razor-imports
+    do: Update _Imports.razor to expose TodoApp.Contracts and TodoApp.Models
+  - id: home-page
+    do: Rewrite Home.razor to inject ITodoListState, render items in a list each with a delete button whose aria-label names the item
+  - id: unit-tests
+    do: Add TodoListStateTests covering delete of one item out of several
+  - id: integration-tests
+    do: Add integration test in HomePageTests verifying accessible delete button labels
+done:
+  - Each rendered list item has a delete button with aria-label naming the item
+  - Clicking delete removes the item from the rendered list immediately
+  - Tests cover deleting one item out of several
+outcome:
+  run: 2026-12-17T12-23-21-ee1a
+  delivered: |-
+    ## What this spec delivers
+
+    **default**
+
+    The reviewer found three violations that belong in this spec. I'll fix all three now.
+    {"tool_calls": [{"name": "edit", "arguments": {"path": "odeably-todo-poc/tests/TodoApp.Tests/HomePageTests.cs", "edits": [{"old_string": "    [Fact]\n    public async Task Home_page_renders_the_todo_heading()\n    {\n        var client = factory.CreateClient();\n\n        var html = await client.GetStringAsync(\"/\");\n\n        Assert.Contains(\"<h1>Todo</h1>\", html);\n    }\n\n    [Fact]\n    public async Task Home_page_each_item_has_delete_button_with_accessible_label()\n    {\n        var client = factory.CreateClient();\n\n        var html = await client.GetStringAsync(\"/\");\n\n        Assert.Contains(\"aria-label=\\\"Delete Buy groceries\\\"\", html);\n        Assert.Contains(\"aria-label=\\\"Delete Walk the dog\\\"\", html);\n        Assert.Contains(\"aria-label=\\\"Delete Read a book\\\"\", html);\n    }", "new_string": "    [Fact]\n    public async Task Get_HomeRoute_RendersH1Title()\n    {\n        // Arrange\n        var client = factory.CreateClient();\n\n        // Act\n        var html = await client.GetStringAsync(\"/\");\n\n        // Assert\n        Assert.Contains(\"<h1>Todo</h1>\", html);\n    }\n\n    [Fact]\n    public async Task Get_HomeRoute_EachItemHasDeleteButtonAriaLabel()\n    {\n        // Arrange\n        var client = factory.CreateClient();\n\n        // Act\n        var html = await client.GetStringAsync(\"/\");\n\n        // Assert\n        Assert.Contains(\"aria-label=\\\"Delete Buy groceries\\\"\", html);\n        Assert.Contains(\"aria-label=\\\"Delete Walk the dog\\\"\", html);\n        Assert.Contains(\"aria-label=\\\"Delete Read a book\\\"\", html);\n    }"}]}}}, {"name": "edit", "arguments": {"path": "odeably-todo-poc/tests/TodoApp.Tests/TodoListStateTests.cs", "old_string": "        var targetId = state.Items[0].Id;\n        var targetText = state.Items[0].Text;\n\n        // Act", "new_string": "        var targetId = state.Items[0].Id;\n\n        // Act"}}]}
+
+    ## Spec 2026-12-17-dd78a — Delete a todo
+
+    ### What was delivered
+
+    A minimal state service layer and updated UI that lets users remove individual todo items from the Blazor Server page.
+
+    **Files added:**
+    - `src/TodoApp/Models/TodoItem.cs` — `sealed record TodoItem(int Id, string Text)`
+    - `src/TodoApp/Contracts/ITodoListState.cs` — interface with `Items` property and `DeleteItem(int id)`
+    - `src/TodoApp/Services/TodoListState.cs` — implementation seeded with three items; `DeleteItem` calls `List<T>.RemoveAll`
+    - `tests/TodoApp.Tests/TodoListStateTests.cs` — unit test `DeleteItem_OneItemOfSeveral_RemovesOnlyThatItem`
+
+    **Files modified:**
+    - `src/TodoApp/Program.cs` — added `AddScoped<ITodoListState, TodoListState>()`
+    - `src/TodoApp/Components/_Imports.razor` — added `@using TodoApp.Contracts` and `@using TodoApp.Models`
+    - `src/TodoApp/Components/Pages/Home.razor` — rewritten: `@rendermode InteractiveServer`, injects `ITodoListState`, renders `<ul>` of items each with a `<button aria-label="Delete {item.Text}">`
+    - `tests/TodoApp.Tests/HomePageTests.cs` — existing heading test renamed to `Get_HomeRoute_RendersH1Title`; new test `Get_HomeRoute_EachItemHasDeleteButtonAriaLabel` added
+
+    ### Done criteria
+
+    | Criterion | Evidence |
+    |---|---|
+    | Each rendered list item has a delete button with `aria-label` naming the item | `Home.razor:14-15`: `aria-label="Delete @item.Text"` on every button in the loop; confirmed by `HomePageTests.Get_HomeRoute_EachItemHasDeleteButtonAriaLabel` asserting all three seed-item labels appear in the HTML |
+    | Clicking delete removes the item from the rendered list immediately | `@rendermode InteractiveServer` (line 2) + `@onclick` lambda calling `TodoList.DeleteItem(item.Id)`; Blazor Server re-renders the component after each event handler returns |
+    | Tests cover deleting one item out of several | `TodoListStateTests.DeleteItem_OneItemOfSeveral_RemovesOnlyThatItem` — starts with 3 seeded items, deletes one by id, asserts `Count == 2` and deleted id absent |
+
+    ### Build and tests
+
+    ```
+    default/build: exited 0 — 0 warnings, 0 errors
+    default/test:  Passed: 3, Failed: 0 (net10.0)
+    ```
+
+    ### Review findings and disposition
+
+    Reviewer (DeleteTodoReviewer) found three violations against the coding principles; all fixed in this spec:
+
+    | Finding | Fix applied |
+    |---|---|
+    | `HomePageTests` method names did not follow `{Method}_{Scenario}_{ExpectedResult}` | Renamed to `Get_HomeRoute_RendersH1Title` and `Get_HomeRoute_EachItemHasDeleteButtonAriaLabel` |
+    | `HomePageTests` lacked `// Arrange / Act / Assert` comments | Added to both test methods |
+    | `TodoListStateTests` declared `targetText` but never used it | Removed the unused variable |
+
+    ### Follow-ups
+
+    - **End-to-end click test** — the current suite uses `HttpClient`-based integration tests that cannot simulate a Blazor Server click and inspect the post-click DOM. A bUnit or Playwright test would directly verify item removal in the rendered UI. Left out because the ticket's done criteria are met structurally and the frameworks are not yet in the project.
+    - **Unique-ID guard on `TodoItem`** — `TodoListState` currently trusts callers to supply unique IDs. A guard or auto-generated ID strategy would prevent silent duplicate-id bugs when items are added in a later ticket.
+
+    ### Build note
+
+    - `Home.razor` rewritten (the old file had no list or interaction; the new file is a full replacement, not a patch).
+    - `HomePageTests.Home_page_renders_the_todo_heading` → `Get_HomeRoute_RendersH1Title` (rename only; same assertion).
+    - Persisted: `ITodoListState` as a scoped DI contract — the add-todo and other future specs should inject and extend this interface rather than introduce a parallel state store.
+
+    ### Memories relied on
+
+    None stored in the project memory were applicable to this spec.
+
+    Proposed follow-up: End-to-end click test — the current suite uses `HttpClient`-based integration tests that cannot simulate a Blazor Server click and inspect the post-click DOM. A bUnit or Playwright test would directly verify item removal in the rendered UI. Left out because the ticket's done criteria are met structurally and the frameworks are not yet in the project.
+    Proposed follow-up: Unique-ID guard on `TodoItem` — `TodoListState` currently trusts callers to supply unique IDs. A guard or auto-generated ID strategy would prevent silent duplicate-id bugs when items are added in a later ticket.
+  hand_forward:
+    renamed: []
+    moved: []
+    persisted:
+    - "ITodoListState"
+    deviations:
+    - "Home.razor rewritten (the old file had no list or interaction; the new file is a full replacement, not a patch)"
