@@ -1,7 +1,10 @@
 using TodoApp.Components;
+using TodoApp.Contracts;
+using TodoApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSingleton<ITodoStore, TodoStore>();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
