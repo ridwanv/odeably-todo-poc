@@ -1,6 +1,10 @@
 using TodoApp.Components;
+using TodoApp.Contracts;
+using TodoApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddScoped<ITodoListState, TodoListState>();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();

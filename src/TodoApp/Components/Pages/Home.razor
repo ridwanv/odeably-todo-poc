@@ -1,7 +1,18 @@
 @page "/"
+@rendermode InteractiveServer
+@inject ITodoListState TodoList
 
 <PageTitle>Todo</PageTitle>
 
 <h1>Todo</h1>
 
-<p>The todo list will live here.</p>
+<ul>
+    @foreach (var item in TodoList.Items)
+    {
+        <li>
+            <span>@item.Text</span>
+            <button @onclick="() => TodoList.DeleteItem(item.Id)"
+                    aria-label="Delete @item.Text">Delete</button>
+        </li>
+    }
+</ul>
