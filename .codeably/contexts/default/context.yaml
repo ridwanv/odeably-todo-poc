@@ -1,0 +1,28 @@
+meta:
+  workdir: src/TodoApp
+  type:
+  - Blazor Server SPA
+  purpose: boilerplate; scaffold Blazor Server app with no business logic yet
+stack:
+  lang: C#
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+quality:
+  lang: english-only
+  naming: PascalCase for components, services and classes; camelCase for local variables
+  testing:
+    style: AAA
+verify:
+- label: restore
+  command: dotnet restore TodoApp.sln
+- label: build
+  command: dotnet build TodoApp.sln --no-restore -c Release
+- label: test
+  command: dotnet test TodoApp.sln --no-build -c Release
+verify_derived_from:
+  files:
+  - .github/workflows/ci.yml
+  hash: sha256:f3d2b63960a579f65d03f990cabce4d004bcea1375f6cccf0890cf1beaad0fcf
+format:
+  command: dotnet format whitespace TodoApp.sln --include {files}
+sources:
+- tests/TodoApp.Tests
