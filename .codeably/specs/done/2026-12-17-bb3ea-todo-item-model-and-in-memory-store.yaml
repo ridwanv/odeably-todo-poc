@@ -1,0 +1,93 @@
+spec: 2026-12-17-bb3ea
+goal: Add TodoItem domain model and in-memory TodoStore service with unit tests
+repos:
+- odeably-todo-poc
+steps:
+- id: todo-item-model
+  do: Create src/TodoApp/Models/TodoItem.cs — sealed record with Id (Guid), Title (string), IsDone (bool), CreatedAt (DateTimeOffset)
+- id: todo-store-interface
+  do: Create src/TodoApp/Contracts/ITodoStore.cs — interface declaring List, Add, ToggleDone, Delete
+- id: todo-store-impl
+  do: Create src/TodoApp/Services/TodoStore.cs — in-memory singleton implementation; Add trims title and throws ArgumentException on empty/whitespace; List returns items oldest-first
+- id: register-singleton
+  do: Register TodoStore as singleton in src/TodoApp/Program.cs
+- id: unit-tests
+  do: Create tests/TodoApp.Tests/TodoStoreTests.cs — xUnit unit tests covering add, list order (oldest first), toggle, delete, and the empty-title rule
+done:
+- Unit tests in tests/TodoApp.Tests cover add, list order (oldest first), toggle, delete, and the empty-title rule — verified by reading TodoStoreTests.cs
+- dotnet test TodoApp.sln passes
+outcome:
+  run: 2026-12-17T12-44-55-0a47
+  delivered: |-
+    ## What this spec delivers
+
+    **default**
+
+    ## Spec 2026-12-17-bb3ea — TodoItem model and in-memory store
+
+    ### What was delivered
+
+    Five files created or modified to add the domain model, the store contract, the in-memory implementation, the DI registration, and the unit tests:
+
+    | File | Action |
+    |---|---|
+    | `src/TodoApp/Models/TodoItem.cs` | Created — sealed record with Id, Title, IsDone, CreatedAt |
+    | `src/TodoApp/Contracts/ITodoStore.cs` | Created — interface with List, Add, ToggleDone, Delete |
+    | `src/TodoApp/Services/TodoStore.cs` | Created — thread-safe in-memory implementation |
+    | `src/TodoApp/Program.cs` | Modified — added `AddSingleton<ITodoStore, TodoStore>()` |
+    | `tests/TodoApp.Tests/TodoStoreTests.cs` | Created — 10 xUnit test methods |
+
+    ### Done criteria
+
+    **✅ Unit tests in tests/TodoApp.Tests cover add, list order (oldest first), toggle, delete, and the empty-title rule — verified by reading TodoStoreTests.cs**
+    - add: `Add_ValidTitle_ReturnsItemWithTrimmedTitle`, `Add_ValidTitle_ItemAppearsInList`
+    - list order: `List_MultipleItems_ReturnsOldestFirst`
+    - toggle: `ToggleDone_ExistingItem_FlipsDoneFlag`
+    - delete: `Delete_ExistingItem_RemovesItFromList`, `Delete_NonExistentId_DoesNotThrow`
+    - empty-title rule: `Add_EmptyOrWhitespaceTitle_ThrowsArgumentException` (three inline data cases)
+
+    **✅ dotnet test TodoApp.sln passes**
+    ```
+    Passed! - Failed: 0, Passed: 10, Skipped: 0, Total: 10, Duration: 1 s
+    ```
+
+    ### Review and fixes applied
+
+    A fresh reviewer (TodoDomainReviewer) examined the diff. Two findings were applied before closing:
+
+    1. **`TodoStore.cs` — null-conditional on non-nullable string**: `title?.Trim() ?? string.Empty` → `title.Trim()`. With NRTs enabled, the `?.` was dead code and inconsistent with the type declaration.
+    2. **`TodoStoreTests.cs` — `CreateStore()` returned concrete `TodoStore`**: Changed return type to `ITodoStore` so tests prove the interface contract, not the class directly.
+
+    Build and all 10 tests pass after both fixes.
+
+    ### Reviewer finding left standing
+
+    - **`Thread.Sleep(5)` in `List_MultipleItems_ReturnsOldestFirst`**: The reviewer correctly noted this is a timing-sensitive anti-pattern. The root cause is that `TodoStore` constructs its own timestamps (`DateTimeOffset.UtcNow`) with no clock abstraction. Injecting `TimeProvider` would let the test control time without sleeping. This is a design change beyond "add model and store" and is filed as a follow-up.
+
+    - **`partial class Program { }` stub in Program.cs**: Pre-existing before this spec (not introduced here); left as-is.
+
+    ### Build note
+
+    No renames or moves. This spec persists:
+    - `ITodoStore` — the contract later UI components and the integration test fixture will consume
+    - `TodoStore` registered as `ITodoStore` singleton — available to Blazor pages via constructor injection from the next spec onward
+
+    ### Follow-ups
+
+    - **Inject `TimeProvider` into `TodoStore`** — eliminates `Thread.Sleep` in `List_MultipleItems_ReturnsOldestFirst` and makes timestamp behavior deterministic in tests. Left out because it exceeds the ticket's scope ("add model and store").
+
+    ### Memories relied on
+
+    None — no stored memories were relevant to this spec.
+
+    Proposed follow-up: Inject TimeProvider into TodoStore — Eliminates Thread.Sleep in List_MultipleItems_ReturnsOldestFirst and makes timestamp behavior deterministic in tests. Left out because it exceeds the ticket's scope ("add model and store").
+  hand_forward:
+    renamed: []
+    moved: []
+    persisted:
+    - "src/TodoApp/Models/TodoItem.cs"
+    - "src/TodoApp/Contracts/ITodoStore.cs"
+    - "src/TodoApp/Services/TodoStore.cs"
+    - "src/TodoApp/Program.cs"
+    - "tests/TodoApp.Tests/TodoStoreTests.cs"
+    deviations: []
