@@ -6,4 +6,4 @@ The starting point is an empty Blazor Server app (`src/TodoApp`) with one smoke 
 
 - How to run it: `dotnet run --project src/TodoApp`
 - How to test it: `dotnet test TodoApp.sln`
-- How codeably is set up for this repository: [docs/poc-setup.md](docs/poc-setup.md)
+- How to run codeably against this repository: from the command line, [docs/poc-setup.md](docs/poc-setup.md), or as a server in Docker, [docs/docker-setup.md](docs/docker-setup.md)
