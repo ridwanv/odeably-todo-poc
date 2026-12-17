@@ -1,0 +1,4 @@
+# path	key	metric	value — units over their Limits when measured, each tolerated up to its value
+# counted: breaks — a unit's lines include the line breaks a formatter would add
+# measured with: function_lines=55 tolerance_percent=25
+# owned:	src/TodoApp	tests/TodoApp.Tests
