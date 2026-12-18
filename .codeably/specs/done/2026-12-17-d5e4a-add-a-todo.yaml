@@ -1,0 +1,87 @@
+spec: 2026-12-17-d5e4a
+goal: Add a todo
+repos:
+- odeably-todo-poc
+scope:
+  in: Ticket 4, segment(s) 1, 2, 3 — carried verbatim in 2026-12-17-d5e4a-add-a-todo.md
+decisions:
+- key: Derived from ticket 4 by agent-smith. The verbatim naming rules, forbidden APIs and code templates this spec must honour are carried byte-identical in 2026-12-17-d5e4a-add-a-todo.md — read it, never a summary of it.
+done: []
+outcome:
+  run: 2026-12-18T17-02-18-6347
+  delivered: |-
+    ## What this spec delivers
+
+    **default**
+
+    ## Spec 2026-12-17-d5e4a — Add a todo
+
+    ### What was delivered
+
+    **`src/TodoApp/Components/Pages/Home.razor`** was updated to add:
+    - A `<div class="add-todo">` with an `<input>` and `<button>Add</button>` **above the list**
+    - `@oninput="OnTitleInput"` and `@onkeydown="HandleKeyDown"` on the input
+    - A `<p class="validation-message">` rendered under the box when `_validationMessage` is set
+    - Private `_newTitle`, `_validationMessage`, and a `private const string EmptyTitleMessage` (extracted from reviewer's finding)
+    - `OnTitleInput()`, `AddItem()`, and `HandleKeyDown()` in the `@code` block
+
+    **`tests/TodoApp.Tests/TodoApp.Tests.csproj`** received `bunit 1.38.5` (resolved from 1.37.9 — only a NU1603 warning).
+
+    **`tests/TodoApp.Tests/AddTodoTests.cs`** was created with 6 tests (7 cases via Theory):
+    - `AddItem_ValidTitle_AppearsAtBottomOfList`
+    - `AddItem_ValidTitle_ClearsInputBox`
+    - `AddItem_EmptyTitle_ShowsValidationMessage`
+    - `AddItem_EmptyTitle_DoesNotAddToList`
+    - `AddItem_EmptyOrWhitespaceTitle_ShowsValidationMessage` (Theory, 2 inline data: `""` and `"   "`)
+    - `HandleKeyDown_EnterKey_AddsItem`
+
+    ### Done criteria
+
+    | Criterion | Verdict | Evidence |
+    |-----------|---------|----------|
+    | Text box and Add button above the list; pressing Enter also adds | **YES** | `Home.razor` lines 10–22: `<div class="add-todo">` with `<input>` and `<button>Add</button>` before the list markup; `HandleKeyDown` checks `e.Key == "Enter"` and calls `AddItem()` |
+    | New item appears at bottom straight away; box clears | **YES** | `AddItem()`: `_items = TodoStore.List()` and `_newTitle = string.Empty` after successful add; `AddItem_ValidTitle_AppearsAtBottomOfList` and `AddItem_ValidTitle_ClearsInputBox` tests verify |
+    | Empty title not added; short message shown under box | **YES** | `IsNullOrWhiteSpace` guard sets `_validationMessage = EmptyTitleMessage`; `@if (_validationMessage is not null)` renders `<p class="validation-message">` inside the `add-todo` div above the list; `AddItem_EmptyTitle_ShowsValidationMessage` and `AddItem_EmptyOrWhitespaceTitle_ShowsValidationMessage` tests cover it |
+    | Tests cover adding through the page, using bUnit | **YES** | `AddTodoTests.cs` — 6 bUnit tests (7 cases), all 18 total tests pass |
+
+    ### Gate stages
+
+    | Stage | Result |
+    |-------|--------|
+    | restore | ✅ exit 0 |
+    | build | ✅ exit 0, 0 errors (2 NU warnings about bunit version resolution and AngleSharp) |
+    | test | ✅ 18/18 passed |
+
+    ### Review
+
+    A fresh child agent (AddTodoChangeReviewer) reviewed the diff. All four done criteria were confirmed. It found two in-spec issues I fixed:
+    1. Bare string literal `"Title cannot be empty."` → extracted to `private const string EmptyTitleMessage`
+    2. No whitespace-only title test → added `AddItem_EmptyOrWhitespaceTitle_ShowsValidationMessage` Theory
+
+    It flagged one UX gap left for a follow-up: typing in the input after a validation message does not clear the message (`OnTitleInput` does not reset `_validationMessage`). This is out of scope for the spec's done criteria.
+
+    ### Follow-ups
+
+    - **Clear validation message on input**: Typing in the text box after showing the "empty" message does not dismiss it; resetting `_validationMessage` in `OnTitleInput` would improve UX. Left out because the spec's done criteria do not require it.
+
+    ### Build note
+
+    - No files renamed or moved.
+    - `tests/TodoApp.Tests/TodoApp.Tests.csproj` now references `bunit 1.38.5` (NuGet resolved 1.38.5 from the requested 1.37.9; version updated in the file to match).
+    - AngleSharp moderate vulnerability warning (NU1902) is a transitive bunit dependency; not actionable in this spec.
+    - Deviation from exact spec step: spec said "Add bunit package"; the actual version installed was 1.38.5 not 1.37.9 (the requested version did not exist in the feed — only an informational warning, build is green).
+
+    ### Memories relied on
+
+    None recalled; no stored memories were consulted for this spec.
+
+    Proposed follow-up: Clear validation message on input — Left out because the spec's done criteria do not require it.
+  hand_forward:
+    renamed: []
+    moved: []
+    persisted:
+    - "src/TodoApp/Components/Pages/Home.razor"
+    - "tests/TodoApp.Tests/TodoApp.Tests.csproj"
+    - "tests/TodoApp.Tests/AddTodoTests.cs"
+    deviations:
+    - "Spec said 'Add bunit package'; actual version installed was 1.38.5 not 1.37.9 (the requested version did not exist in the feed — only an informational warning, build is green)."
