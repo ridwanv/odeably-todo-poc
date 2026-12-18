@@ -1,0 +1,13 @@
+spec: 2026-12-17-80d3a
+goal: Add All/Active/Done filter buttons, an open-item count, and a Clear-done button to the home-page todo list
+repos:
+- odeably-todo-poc
+scope:
+  in: Ticket 7, segment(s) 1, 2, 3 — carried verbatim in 2026-12-17-80d3a-filter-the-list-and-show-what-s-left.md
+decisions:
+- key: Derived from ticket 7 by agent-smith. The verbatim naming rules, forbidden APIs and code templates this spec must honour are carried byte-identical in 2026-12-17-80d3a-filter-the-list-and-show-what-s-left.md — read it, never a summary of it.
+done:
+- Three filter buttons (All, Active, Done) render below the todo list; the selected one carries the CSS class "selected".
+- The footer reads "1 item left" (singular) or "N items left" (plural), counting items whose IsDone is false.
+- Clicking "Clear done" removes every item with IsDone = true from the list.
+- Component tests (bUnit) cover each filter mode display, singular/plural count wording, and Clear-done removal.
