@@ -1,0 +1,2 @@
+.codeably/contexts/*/done.md merge=union
+.codeably/memory/MEMORY.md merge=union
