@@ -1,0 +1,23 @@
+spec: 2026-12-17-77f4a
+goal: Add a checkbox to each todo item so the user can toggle its done state; a done item is struck through.
+repos:
+  - odeably-todo-poc
+steps:
+  - id: model
+    step: Create sealed class TodoItem with Title and IsDone properties
+  - id: component
+    step: Update Home.razor to render items with checkboxes and apply done CSS class
+  - id: css
+    step: Add .done style to app.css
+  - id: tests
+    step: Add Bunit tests covering both toggle directions
+scope:
+  in: Ticket 5 segments 1 2 3
+decisions:
+  - key: Derived from ticket 5 by agent-smith
+done:
+  - src/TodoApp/Models/TodoItem.cs exists with Title and IsDone properties
+  - Home.razor renders a checkbox per item and applies CSS class done when IsDone is true
+  - A bunit test passes verifying checking a checkbox adds the done class
+  - A bunit test passes verifying unchecking removes the done class
+  - dotnet test passes green
