@@ -7,6 +7,20 @@
 
 <h1>Todo</h1>
 
+<div class="add-todo">
+    <input type="text"
+           value="@_newTitle"
+           @oninput="OnTitleInput"
+           @onkeydown="HandleKeyDown"
+           placeholder="New todo…"
+           aria-label="New todo title" />
+    <button @onclick="AddItem">Add</button>
+    @if (_validationMessage is not null)
+    {
+        <p class="validation-message">@_validationMessage</p>
+    }
+</div>
+
 @if (_items.Count == 0)
 {
     <p>Nothing to do yet.</p>
@@ -23,9 +37,38 @@ else
 
 @code {
     private IReadOnlyList<TodoItem> _items = [];
+    private string _newTitle = string.Empty;
+    private string? _validationMessage;
 
     protected override void OnInitialized()
     {
         _items = TodoStore.List();
+    }
+
+    private void OnTitleInput(ChangeEventArgs e)
+    {
+        _newTitle = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void AddItem()
+    {
+        if (string.IsNullOrWhiteSpace(_newTitle))
+        {
+            _validationMessage = "Title cannot be empty.";
+            return;
+        }
+
+        TodoStore.Add(_newTitle);
+        _newTitle = string.Empty;
+        _validationMessage = null;
+        _items = TodoStore.List();
+    }
+
+    private void HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            AddItem();
+        }
     }
 }
