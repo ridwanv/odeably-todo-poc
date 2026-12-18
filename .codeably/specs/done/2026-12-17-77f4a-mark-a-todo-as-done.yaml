@@ -1,0 +1,94 @@
+spec: 2026-12-17-77f4a
+goal: Add a checkbox to each todo item so the user can toggle its done state; a done item is struck through.
+repos:
+  - odeably-todo-poc
+steps:
+  - id: model
+    step: Create sealed class TodoItem with Title and IsDone properties
+  - id: component
+    step: Update Home.razor to render items with checkboxes and apply done CSS class
+  - id: css
+    step: Add .done style to app.css
+  - id: tests
+    step: Add Bunit tests covering both toggle directions
+scope:
+  in: Ticket 5 segments 1 2 3
+decisions:
+  - key: Derived from ticket 5 by agent-smith
+done:
+  - src/TodoApp/Models/TodoItem.cs exists with Title and IsDone properties
+  - Home.razor renders a checkbox per item and applies CSS class done when IsDone is true
+  - A bunit test passes verifying checking a checkbox adds the done class
+  - A bunit test passes verifying unchecking removes the done class
+  - dotnet test passes green
+outcome:
+  run: 2026-12-18T17-18-09-a328
+  delivered: |-
+    ## What this spec delivers
+
+    **default**
+
+    All gate stages passed and all done criteria are satisfied. Here is the closing report.
+
+    ---
+
+    ## Spec 2026-12-17-77f4a — Mark a todo as done
+
+    ### What was delivered
+
+    | Step | Outcome |
+    |---|---|
+    | **model** — `TodoItem.cs` with `Title` and `IsDone` | Pre-existing; `sealed record` with `required … init` for both. No change needed. |
+    | **css** — `.done { text-decoration: line-through; }` | Pre-existing in `wwwroot/app.css` lines 24–26. No change needed. |
+    | **component** — checkbox per item, `done` class when `IsDone` | Added `<input type="checkbox">` with `@onchange` handler and `ToggleItem(Guid id)` method to `Home.razor`. |
+    | **tests** — bunit tests for both toggle directions | New file `tests/TodoApp.Tests/ToggleTodoTests.cs` with two tests. |
+
+    ### Done criteria
+
+    1. **`src/TodoApp/Models/TodoItem.cs` exists with `Title` and `IsDone` properties** — YES. `Title` at line 6, `IsDone` at line 7, both `required … init` on a `sealed record`. ✓
+    2. **`Home.razor` renders a checkbox per item and applies CSS class `done` when `IsDone` is true** — YES. `<li class="@(item.IsDone ? "done" : "")">` at line 33; `<input type="checkbox" … @onchange="() => ToggleItem(item.Id)">` at lines 34–37. ✓
+    3. **A bunit test passes verifying checking a checkbox adds the done class** — YES. `ToggleItem_CheckingCheckbox_AddsDoneClass` in `ToggleTodoTests.cs`. ✓
+    4. **A bunit test passes verifying unchecking removes the done class** — YES. `ToggleItem_UncheckingCheckbox_RemovesDoneClass` in `ToggleTodoTests.cs`. ✓
+    5. **`dotnet test` passes green** — YES. `Passed! — Failed: 0, Passed: 20, Skipped: 0, Total: 20`. ✓
+
+    ### Gate stages
+
+    | Stage | Result |
+    |---|---|
+    | `restore` | Exit 0 — all packages up to date |
+    | `build` | Exit 0 — 0 errors, 1 warning (AngleSharp moderate vulnerability, pre-existing) |
+    | `test` | Exit 0 — 20/20 passed |
+
+    ### Review findings
+
+    A fresh reviewer (`ToggleTodoChangeReviewer`) found **no coding-principle violations**. All done lines verified yes. One process observation: the reviewer's `git diff main...HEAD` showed only spec YAML because implementation was written in the working tree between gate runs, not as a named commit visible to that diff. The tests ran against the actual working tree and all passed. No correctness issue.
+
+    The reviewer flagged two non-blocking notes:
+    - Strikethrough applies to the full `<li>` including the checkbox — text-only strike would be cleaner. This is a UX refinement, not a spec requirement.
+    - `ToggleItem` silently no-ops on a missing id — a minor gap the spec does not ask for.
+
+    ### Follow-ups
+
+    - **Strikethrough scope**: wrap `@item.Title` in a `<span class="…">` so only the text is struck through, not the checkbox. Left out because the spec does not prescribe finer scoping and the behaviour is correct.
+    - **Missing-id test for `ToggleDone`**: `TodoStore.ToggleDone` with an unknown id does nothing silently; a test for that edge case would be a small robustness improvement. Left out because it is a service-layer concern unrelated to this spec's done criteria.
+
+    ### Build note
+
+    - No files renamed or moved.
+    - `src/TodoApp/Components/Pages/Home.razor` — extended with `<input type="checkbox">` block and `ToggleItem` method.
+    - `tests/TodoApp.Tests/ToggleTodoTests.cs` — new file, persists for future runs.
+    - `src/TodoApp/Models/TodoItem.cs`, `src/TodoApp/wwwroot/app.css`, `src/TodoApp/Contracts/ITodoStore.cs`, `src/TodoApp/Services/TodoStore.cs` — all pre-existing; no changes required.
+
+    ### Memories relied on
+
+    None — no stored memories were consulted; all facts were read directly from the files.
+
+    Proposed follow-up: Strikethrough scope: wrap @item.Title in a <span class="..."> so only the text is struck through, not the checkbox — Left out because the spec does not prescribe finer scoping and the behaviour is correct.
+    Proposed follow-up: Missing-id test for ToggleDone: TodoStore.ToggleDone with an unknown id does nothing silently; a test for that edge case would be a small robustness improvement — Left out because it is a service-layer concern unrelated to this spec's done criteria.
+  hand_forward:
+    renamed: []
+    moved: []
+    persisted:
+    - "src/TodoApp/Components/Pages/Home.razor"
+    - "tests/TodoApp.Tests/ToggleTodoTests.cs"
+    deviations: []
