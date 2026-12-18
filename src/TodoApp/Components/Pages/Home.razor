@@ -30,7 +30,13 @@ else
     <ul>
         @foreach (var item in _items)
         {
-            <li class="@(item.IsDone ? "done" : "")">@item.Title</li>
+            <li class="@(item.IsDone ? "done" : "")">
+                <input type="checkbox"
+                       checked="@item.IsDone"
+                       @onchange="() => ToggleItem(item.Id)"
+                       aria-label="Mark '@item.Title' as done" />
+                @item.Title
+            </li>
         }
     </ul>
 }
@@ -72,5 +78,11 @@ else
         {
             AddItem();
         }
+    }
+
+    private void ToggleItem(Guid id)
+    {
+        TodoStore.ToggleDone(id);
+        _items = TodoStore.List();
     }
 }
