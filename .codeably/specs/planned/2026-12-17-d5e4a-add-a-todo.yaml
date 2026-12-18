@@ -1,0 +1,9 @@
+spec: 2026-12-17-d5e4a
+goal: Add a todo
+repos:
+- odeably-todo-poc
+scope:
+  in: Ticket 4, segment(s) 1, 2, 3 — carried verbatim in 2026-12-17-d5e4a-add-a-todo.md
+decisions:
+- key: Derived from ticket 4 by agent-smith. The verbatim naming rules, forbidden APIs and code templates this spec must honour are carried byte-identical in 2026-12-17-d5e4a-add-a-todo.md — read it, never a summary of it.
+done: []
