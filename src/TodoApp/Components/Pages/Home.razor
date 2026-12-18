@@ -1,7 +1,31 @@
 @page "/"
+@using TodoApp.Contracts
+@using TodoApp.Models
+@inject ITodoStore TodoStore
 
 <PageTitle>Todo</PageTitle>
 
 <h1>Todo</h1>
 
-<p>The todo list will live here.</p>
+@if (_items.Count == 0)
+{
+    <p>Nothing to do yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in _items)
+        {
+            <li class="@(item.IsDone ? "done" : "")">@item.Title</li>
+        }
+    </ul>
+}
+
+@code {
+    private IReadOnlyList<TodoItem> _items = [];
+
+    protected override void OnInitialized()
+    {
+        _items = TodoStore.List();
+    }
+}

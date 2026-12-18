@@ -21,6 +21,10 @@ html, body {
     z-index: 1000;
 }
 
+.done {
+    text-decoration: line-through;
+}
+
 #blazor-error-ui .dismiss {
     cursor: pointer;
     position: absolute;

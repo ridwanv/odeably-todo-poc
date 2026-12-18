@@ -1,0 +1,84 @@
+spec: 2026-12-17-903ea
+goal: Replace the placeholder text on the home page with the live todo list from TodoStore
+repos:
+- odeably-todo-poc
+scope:
+  in: Ticket 3, segment(s) 1, 2, 3
+steps:
+- id: home-razor
+  activity: Update Home.razor to inject ITodoStore, render each item's title with strike-through on done items, and show "Nothing to do yet." when the list is empty
+  target: src/TodoApp/Components/Pages/Home.razor
+- id: home-tests
+  activity: Add a test to HomePageTests.cs that verifies the empty-list message is present on the home page
+  target: tests/TodoApp.Tests/HomePageTests.cs
+done:
+- Each todo item's title is rendered; done items appear visibly struck through (text-decoration line-through)
+- An empty list shows the text "Nothing to do yet."
+- The existing smoke test (Home_page_renders_the_todo_heading) still passes
+- A new test checks the empty-list message and passes
+decisions:
+- key: Derived from ticket 3 by agent-smith. The verbatim naming rules, forbidden APIs and code templates this spec must honour are carried byte-identical in 2026-12-17-903ea-show-the-todo-list-on-the-home-page.md — read it, never a summary of it.
+outcome:
+  run: 2026-12-18T16-49-34-6cd1
+  delivered: |-
+    ## What this spec delivers
+
+    **default**
+
+    ## Spec 2026-12-17-903ea — Show the todo list on the home page
+
+    ### What was delivered
+
+    `src/TodoApp/Components/Pages/Home.razor` was rewritten to:
+    - Inject `ITodoStore` via `@inject`
+    - Render each item's title in a `<li>` with `class="done"` when `IsDone` is true
+    - Show `<p>Nothing to do yet.</p>` when the list is empty
+
+    `src/TodoApp/wwwroot/app.css` received a `.done { text-decoration: line-through; }` rule so the strike-through is defined in the stylesheet rather than as an inline magic string.
+
+    `tests/TodoApp.Tests/HomePageTests.cs` received a second test: `Home_page_shows_empty_list_message_when_no_items_exist`.
+
+    ### Done criteria
+
+    | Criterion | Verdict | Evidence |
+    |-----------|---------|----------|
+    | Each item's title rendered; done items struck through | **YES** | Home.razor:19 renders `@item.Title`; `class="@(item.IsDone ? "done" : "")"` applies the CSS class; app.css:24 defines `.done { text-decoration: line-through; }` |
+    | Empty list shows "Nothing to do yet." | **YES** | Home.razor:10–12 — `@if (_items.Count == 0)` branch renders `<p>Nothing to do yet.</p>` |
+    | Existing smoke test still passes | **YES** | `default/test` — Passed: 11, Failed: 0 |
+    | New test checks empty-list message and passes | **YES** | `HomePageTests.cs:18-26` — `Home_page_shows_empty_list_message_when_no_items_exist`; all 11 pass |
+
+    ### Gate stages
+
+    | Stage | Result |
+    |-------|--------|
+    | restore | ✅ exit 0 |
+    | build | ✅ exit 0, 0 warnings |
+    | test | ✅ 11/11 passed |
+
+    ### Review
+
+    A fresh child agent (HomePageChangeReviewer) reviewed the diff. It confirmed all four done criteria hold. It flagged one principle violation — the inline magic CSS string on Home.razor:19 — which I fixed in-spec by moving the style to a named `.done` class in `app.css`. It noted the test naming follows the pre-existing style (not strict `{Method}_{Scenario}_{ExpectedResult}`); since the existing test established that convention, changing only the new one would be inconsistent — left as-is.
+
+    ### Follow-ups
+
+    - **Add a rendered-items test**: there is no test that verifies a non-empty list renders item titles or that a done item carries the `done` class. The spec only required the empty-list test; this is a sensible follow-up.
+    - **Uniform test-method naming**: both `HomePageTests` methods use a descriptive sentence style rather than `{Method}_{Scenario}_{ExpectedResult}`. A cleanup spec could rename them consistently.
+
+    ### Build note
+
+    - No files were renamed or moved.
+    - `src/TodoApp/wwwroot/app.css` now has a `.done` class — a later spec that adds further item styles should extend this rule.
+    - Deviation: replaced inline `style` attribute with a CSS class to satisfy the no-magic-values principle; the visual outcome is identical.
+
+    ### Memories relied on
+
+    None recalled; no stored memories were consulted for this spec.
+
+    Proposed follow-up: Add a rendered-items test — There is no test that verifies a non-empty list renders item titles or that a done item carries the `done` class. The spec only required the empty-list test; this is a sensible follow-up.
+    Proposed follow-up: Uniform test-method naming — Both `HomePageTests` methods use a descriptive sentence style rather than `{Method}_{Scenario}_{ExpectedResult}`. A cleanup spec could rename them consistently.
+  hand_forward:
+    renamed: []
+    moved: []
+    persisted: []
+    deviations:
+    - "Replaced inline `style` attribute with a CSS class to satisfy the no-magic-values principle; the visual outcome is identical."
