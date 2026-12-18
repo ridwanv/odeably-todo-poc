@@ -36,6 +36,8 @@ else
                        @onchange="() => ToggleItem(item.Id)"
                        aria-label="Mark '@item.Title' as done" />
                 @item.Title
+                <button @onclick="() => DeleteItem(item.Id)"
+                        aria-label="Delete '@item.Title'">Delete</button>
             </li>
         }
     </ul>
@@ -104,6 +106,12 @@ else
     private void ToggleItem(Guid id)
     {
         TodoStore.ToggleDone(id);
+        _items = TodoStore.List();
+    }
+
+    private void DeleteItem(Guid id)
+    {
+        TodoStore.Delete(id);
         _items = TodoStore.List();
     }
 

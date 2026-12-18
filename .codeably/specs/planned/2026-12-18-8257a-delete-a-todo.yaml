@@ -1,0 +1,9 @@
+spec: 2026-12-18-8257a
+goal: Delete a todo
+repos:
+- odeably-todo-poc
+scope:
+  in: Ticket 21, segment(s) 1, 2, 3 — carried verbatim in 2026-12-18-8257a-delete-a-todo.md
+decisions:
+- key: Derived from ticket 21 by agent-smith. The verbatim naming rules, forbidden APIs and code templates this spec must honour are carried byte-identical in 2026-12-18-8257a-delete-a-todo.md — read it, never a summary of it.
+done: []
