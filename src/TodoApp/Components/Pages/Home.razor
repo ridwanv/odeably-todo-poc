@@ -36,6 +36,8 @@ else
 }
 
 @code {
+    private const string EmptyTitleMessage = "Title cannot be empty.";
+
     private IReadOnlyList<TodoItem> _items = [];
     private string _newTitle = string.Empty;
     private string? _validationMessage;
@@ -54,7 +56,7 @@ else
     {
         if (string.IsNullOrWhiteSpace(_newTitle))
         {
-            _validationMessage = "Title cannot be empty.";
+            _validationMessage = EmptyTitleMessage;
             return;
         }
 

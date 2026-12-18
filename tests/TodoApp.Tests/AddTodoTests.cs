@@ -59,6 +59,21 @@ public class AddTodoTests : TestContext
         Assert.Empty(cut.FindAll("li"));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void AddItem_EmptyOrWhitespaceTitle_ShowsValidationMessage(string title)
+    {
+        Services.AddSingleton<ITodoStore>(CreateStore());
+        var cut = RenderComponent<Home>();
+
+        cut.Find("input").Input(title);
+        cut.Find("button").Click();
+
+        Assert.Contains("cannot be empty", cut.Find(".validation-message").TextContent);
+        Assert.Empty(cut.FindAll("li"));
+    }
+
     [Fact]
     public async Task HandleKeyDown_EnterKey_AddsItem()
     {
