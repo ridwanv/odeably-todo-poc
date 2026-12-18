@@ -28,7 +28,7 @@
 else
 {
     <ul>
-        @foreach (var item in _items)
+        @foreach (var item in FilteredItems)
         {
             <li class="@(item.IsDone ? "done" : "")">
                 <input type="checkbox"
@@ -41,12 +41,33 @@ else
     </ul>
 }
 
+<div class="todo-filters">
+    <button class="@(_filter == FilterMode.All ? "selected" : "")" @onclick="() => SetFilter(FilterMode.All)">All</button>
+    <button class="@(_filter == FilterMode.Active ? "selected" : "")" @onclick="() => SetFilter(FilterMode.Active)">Active</button>
+    <button class="@(_filter == FilterMode.Done ? "selected" : "")" @onclick="() => SetFilter(FilterMode.Done)">Done</button>
+</div>
+
+<footer class="todo-footer">
+    <span>@ActiveCount @(ActiveCount == 1 ? "item" : "items") left</span>
+    <button @onclick="ClearDone">Clear done</button>
+</footer>
+
 @code {
     private const string EmptyTitleMessage = "Title cannot be empty.";
 
     private IReadOnlyList<TodoItem> _items = [];
     private string _newTitle = string.Empty;
     private string? _validationMessage;
+    private FilterMode _filter = FilterMode.All;
+
+    private IEnumerable<TodoItem> FilteredItems => _filter switch
+    {
+        FilterMode.Active => _items.Where(i => !i.IsDone),
+        FilterMode.Done => _items.Where(i => i.IsDone),
+        _ => _items,
+    };
+
+    private int ActiveCount => _items.Count(i => !i.IsDone);
 
     protected override void OnInitialized()
     {
@@ -83,6 +104,21 @@ else
     private void ToggleItem(Guid id)
     {
         TodoStore.ToggleDone(id);
+        _items = TodoStore.List();
+    }
+
+    private void SetFilter(FilterMode filter)
+    {
+        _filter = filter;
+    }
+
+    private void ClearDone()
+    {
+        foreach (var item in _items.Where(i => i.IsDone).ToList())
+        {
+            TodoStore.Delete(item.Id);
+        }
+
         _items = TodoStore.List();
     }
 }
