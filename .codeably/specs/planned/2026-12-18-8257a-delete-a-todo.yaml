@@ -1,9 +1,11 @@
 spec: 2026-12-18-8257a
-goal: Delete a todo
+goal: Let the user remove a todo item from the list.
 repos:
 - odeably-todo-poc
 scope:
   in: Ticket 21, segment(s) 1, 2, 3 — carried verbatim in 2026-12-18-8257a-delete-a-todo.md
-decisions:
-- key: Derived from ticket 21 by agent-smith. The verbatim naming rules, forbidden APIs and code templates this spec must honour are carried byte-identical in 2026-12-18-8257a-delete-a-todo.md — read it, never a summary of it.
-done: []
+done:
+- Each item has a delete button with an accessible label naming the item (aria-label="Delete '{title}'" on the button in Home.razor).
+- Deleting removes it from the list straight away (DeleteItem method calls TodoStore.Delete then re-fetches the list).
+- Tests cover deleting one item out of several (DeleteItem_OneOfSeveral_RemovesOnlyThatItem in DeleteTodoTests.cs).
+- Tests cover the accessible label (DeleteButton_HasAccessibleLabelNamingItem in DeleteTodoTests.cs).
