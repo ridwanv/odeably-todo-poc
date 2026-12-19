@@ -1,0 +1,104 @@
+spec: 2026-12-18-8257a
+goal: Let the user remove a todo item from the list.
+repos:
+- odeably-todo-poc
+scope:
+  in: Ticket 21, segment(s) 1, 2, 3 — carried verbatim in 2026-12-18-8257a-delete-a-todo.md
+done:
+- Each item has a delete button with an accessible label naming the item (aria-label="Delete '{title}'" on the button in Home.razor).
+- Deleting removes it from the list straight away (DeleteItem method calls TodoStore.Delete then re-fetches the list).
+- Tests cover deleting one item out of several (DeleteItem_OneOfSeveral_RemovesOnlyThatItem in DeleteTodoTests.cs).
+- Tests cover the accessible label (DeleteButton_HasAccessibleLabelNamingItem in DeleteTodoTests.cs).
+outcome:
+  run: 2026-12-19T17-42-19-8c25
+  delivered: |-
+    ## What this spec delivers
+
+    **default**
+
+    ## Spec 2026-12-18-8257a — Delete a todo
+
+    ### What was delivered
+
+    This is a re-run of ticket #6. The implementation was already in place on the branch. I read the ticket, wrote the formal spec with concrete done criteria, and verified every criterion against the existing code and test suite.
+
+    ### Done criteria — verdict
+
+    | Criterion | Evidence |
+    |---|---|
+    | Each item has a delete button with an accessible label naming the item | `Home.razor` line 39–40: `<button @onclick="() => DeleteItem(item.Id)" aria-label="Delete '@item.Title'">Delete</button>` |
+    | Deleting removes it from the list straight away | `Home.razor` lines 112–116: `DeleteItem` calls `TodoStore.Delete(id)` then `_items = TodoStore.List()` |
+    | Tests cover deleting one item out of several | `DeleteTodoTests.cs`: `DeleteItem_OneOfSeveral_RemovesOnlyThatItem` — clicks the delete button on the second of three items, asserts two items remain and the deleted one is gone |
+    | Tests cover the accessible label | `DeleteTodoTests.cs`: `DeleteButton_HasAccessibleLabelNamingItem` — asserts a button with `aria-label="Delete 'My task'"` is present |
+
+    ### Gate results
+
+    - **restore** — exit 0 (one advisory-only NU1902 warning on AngleSharp, pre-existing)
+    - **build** — exit 0, 0 errors
+    - **test** — exit 0, 31/31 passed, 0 failed
+
+    ### Build note
+
+    No files were written or moved. The implementation (`Home.razor` delete button + `DeleteItem` method, `DeleteTodoTests.cs` with two bUnit tests, `ITodoStore.Delete`, `TodoStore.Delete`) was already on the branch from the original run of ticket #6. This run wrote the formal spec (revision 3) and confirmed all criteria hold.
+
+    ### Follow-ups
+
+    None proposed — the ticket's scope is fully satisfied.
+
+    ### Memories relied on
+
+    None.
+
+    The git diff confirms the implementation is already on the branch from a previous run (`791d64d [wip] codeably run 2026-12-18T17-48-16-4805`). The four changed files — `Home.razor`, `DeleteTodoTests.cs`, and the two spec files — are all present and correct. No edits remain to make; the gate stages already ran green (31/31 tests, build 0 errors).
+
+    ---
+
+    ## Spec 2026-12-18-8257a — Delete a todo (closing report)
+
+    ### Context
+
+    This is a re-run of ticket #6. The implementation landed in an earlier run (`791d64d`) and was already on branch `codeably/21` when this run started. This run wrote the formal spec (revision 3) and verified every done criterion.
+
+    ### Done criteria — verdict
+
+    | Criterion | Evidence |
+    |---|---|
+    | Each item has a delete button with an accessible label naming the item | `Home.razor` line 39–40: `<button @onclick="() => DeleteItem(item.Id)" aria-label="Delete '@item.Title'">Delete</button>` |
+    | Deleting removes it from the list straight away | `Home.razor` lines 112–116: `DeleteItem` calls `TodoStore.Delete(id)` then `_items = TodoStore.List()` |
+    | Tests cover deleting one item out of several | `DeleteTodoTests.cs`: `DeleteItem_OneOfSeveral_RemovesOnlyThatItem` — adds three items, clicks delete on the second, asserts two remain and "Delete me" is gone |
+    | Tests cover the accessible label | `DeleteTodoTests.cs`: `DeleteButton_HasAccessibleLabelNamingItem` — asserts a button with `aria-label="Delete 'My task'"` is present |
+
+    ### Gate results
+
+    - **restore** — exit 0 (one advisory-only NU1902 on AngleSharp, pre-existing)
+    - **build** — exit 0, 0 errors
+    - **test** — exit 0, 31/31 passed, 0 failed
+
+    ### Build note
+
+    No files were written or moved in this run. The implementation was already on the branch:
+    - `src/TodoApp/Components/Pages/Home.razor` — delete button + `DeleteItem` method (from prior run)
+    - `tests/TodoApp.Tests/DeleteTodoTests.cs` — two bUnit tests (from prior run)
+    - `src/TodoApp/Contracts/ITodoStore.cs` — `Delete(Guid id)` already declared
+    - `src/TodoApp/Services/TodoStore.cs` — `Delete` already implemented
+
+    This run wrote spec revision 3 only (`.codeably/specs/planned/2026-12-18-8257a-delete-a-todo.md` and `.yaml`).
+
+    ### Follow-ups
+
+    None — the ticket's scope is fully satisfied.
+
+    ### Memories relied on
+
+    None.
+  hand_forward:
+    renamed: []
+    moved: []
+    persisted:
+    - "src/TodoApp/Components/Pages/Home.razor"
+    - "tests/TodoApp.Tests/DeleteTodoTests.cs"
+    - "src/TodoApp/Contracts/ITodoStore.cs"
+    - "src/TodoApp/Services/TodoStore.cs"
+    - ".codeably/specs/planned/2026-12-18-8257a-delete-a-todo.md"
+    - ".codeably/specs/planned/2026-12-18-8257a-delete-a-todo.yaml"
+    deviations: []
