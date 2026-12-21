@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TodoApp.Components.Pages;
 using TodoApp.Contracts;
@@ -8,7 +10,32 @@ namespace TodoApp.Tests;
 
 public class DeleteTodoTests : TestContext
 {
-    private static ITodoStore CreateStore() => new TodoStore();
+    private readonly SqliteConnection _connection;
+    private readonly TodoDbContext _dbContext;
+
+    public DeleteTodoTests()
+    {
+        _connection = new SqliteConnection("DataSource=:memory:");
+        _connection.Open();
+        _dbContext = new TodoDbContext(
+            new DbContextOptionsBuilder<TodoDbContext>()
+                .UseSqlite(_connection)
+                .Options);
+        _dbContext.Database.EnsureCreated();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _dbContext.Dispose();
+            _connection.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private ITodoStore CreateStore() => new TodoStore(_dbContext);
 
     [Fact]
     public void DeleteItem_OneOfSeveral_RemovesOnlyThatItem()

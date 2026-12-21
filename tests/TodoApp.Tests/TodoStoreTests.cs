@@ -1,11 +1,33 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using TodoApp.Contracts;
 using TodoApp.Services;
 
 namespace TodoApp.Tests;
 
-public class TodoStoreTests
+public class TodoStoreTests : IDisposable
 {
-    private static ITodoStore CreateStore() => new TodoStore();
+    private readonly SqliteConnection _connection;
+    private readonly TodoDbContext _dbContext;
+
+    public TodoStoreTests()
+    {
+        _connection = new SqliteConnection("DataSource=:memory:");
+        _connection.Open();
+        _dbContext = new TodoDbContext(
+            new DbContextOptionsBuilder<TodoDbContext>()
+                .UseSqlite(_connection)
+                .Options);
+        _dbContext.Database.EnsureCreated();
+    }
+
+    public void Dispose()
+    {
+        _dbContext.Dispose();
+        _connection.Dispose();
+    }
+
+    private ITodoStore CreateStore() => new TodoStore(_dbContext);
 
     [Fact]
     public void Add_ValidTitle_ReturnsItemWithTrimmedTitle()
