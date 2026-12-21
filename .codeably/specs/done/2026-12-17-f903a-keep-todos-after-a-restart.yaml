@@ -1,0 +1,23 @@
+spec: 2026-12-17-f903a
+goal: Keep todos after a restart
+repos:
+- odeably-todo-poc
+scope:
+  in: Ticket 8, segment(s) 1, 2, 3 — carried verbatim in 2026-12-17-f903a-keep-todos-after-a-restart.md
+decisions:
+- key: Derived from ticket 8 by agent-smith. The verbatim naming rules, forbidden APIs and code templates this spec must honour are carried byte-identical in 2026-12-17-f903a-keep-todos-after-a-restart.md — read it, never a summary of it.
+done: []
+outcome:
+  run: 2026-12-21T07-08-58-4b0b
+  delivered: |-
+    ## What this spec delivers
+
+    **default**
+
+    {"tool_calls": [{"name": "remember", "arguments": {"name": "sqlite-ef-datetimeoffset-orderby", "type": "project", "repository": "odeably-todo-poc", "description": "SQLite via EF Core cannot ORDER BY DateTimeOffset in SQL; use .ToList() first then order in LINQ-to-Objects", "body": "## SQLite + EF Core: DateTimeOffset ORDER BY\n\nSQLite (via EF Core 9) cannot translate `OrderBy(e => e.CreatedAt)` when `CreatedAt` is `DateTimeOffset` into a SQL ORDER BY clause. The runtime throws:\n\n> `System.NotSupportedException: SQLite does not support expressions of type 'DateTimeOffset' in ORDER BY clauses.`\n\n**Fix:** Materialise the query first, then order on the client:\n\n```csharp\ndbContext.Todos\n    .ToList()               // pull to client\n    .OrderBy(e => e.CreatedAt)  // then sort\n    .Select(ToItem)\n```\n\nAlternatives: store `CreatedAt` as `long` (Unix ticks) so SQLite can sort it natively, or use `DateTime` instead of `DateTimeOffset`."}}}, {"name": "log_decision", "arguments": {"category": "Implementation", "decision": "ORDER BY applied client-side (ToList first) because SQLite/EF Core 9 cannot translate DateTimeOffset ORDER BY to SQL; this is a known limitation."}}]}
+  hand_forward:
+    renamed: []
+    moved: []
+    persisted:
+    - "sqlite-ef-datetimeoffset-orderby"
+    deviations: []
