@@ -1,19 +1,17 @@
 using TodoApp.Contracts;
+using TodoApp.Entities;
 using TodoApp.Models;
 
 namespace TodoApp.Services;
 
-public sealed class TodoStore : ITodoStore
+public sealed class TodoStore(TodoDbContext dbContext) : ITodoStore
 {
-    private readonly List<TodoItem> _items = [];
-    private readonly Lock _lock = new();
-
     public IReadOnlyList<TodoItem> List()
     {
-        lock (_lock)
-        {
-            return [.. _items.OrderBy(i => i.CreatedAt)];
-        }
+        return [.. dbContext.Todos
+            .ToList()
+            .OrderBy(e => e.CreatedAt)
+            .Select(ToItem)];
     }
 
     public TodoItem Add(string title)
@@ -24,7 +22,7 @@ public sealed class TodoStore : ITodoStore
             throw new ArgumentException("Title must not be empty or whitespace.", nameof(title));
         }
 
-        var item = new TodoItem
+        var entity = new TodoEntity
         {
             Id = Guid.NewGuid(),
             Title = trimmed,
@@ -32,37 +30,42 @@ public sealed class TodoStore : ITodoStore
             CreatedAt = DateTimeOffset.UtcNow,
         };
 
-        lock (_lock)
-        {
-            _items.Add(item);
-        }
+        dbContext.Todos.Add(entity);
+        dbContext.SaveChanges();
 
-        return item;
+        return ToItem(entity);
     }
 
     public void ToggleDone(Guid id)
     {
-        lock (_lock)
+        var entity = dbContext.Todos.Find(id);
+        if (entity is null)
         {
-            var index = _items.FindIndex(i => i.Id == id);
-            if (index < 0)
-            {
-                return;
-            }
-
-            _items[index] = _items[index] with { IsDone = !_items[index].IsDone };
+            return;
         }
+
+        entity.IsDone = !entity.IsDone;
+        dbContext.SaveChanges();
     }
 
     public void Delete(Guid id)
     {
-        lock (_lock)
+        var entity = dbContext.Todos.Find(id);
+        if (entity is null)
         {
-            var index = _items.FindIndex(i => i.Id == id);
-            if (index >= 0)
-            {
-                _items.RemoveAt(index);
-            }
+            return;
         }
+
+        dbContext.Todos.Remove(entity);
+        dbContext.SaveChanges();
     }
+
+    private static TodoItem ToItem(TodoEntity entity) =>
+        new()
+        {
+            Id = entity.Id,
+            Title = entity.Title,
+            IsDone = entity.IsDone,
+            CreatedAt = entity.CreatedAt,
+        };
 }

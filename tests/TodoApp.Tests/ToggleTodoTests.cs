@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TodoApp.Components.Pages;
 using TodoApp.Contracts;
@@ -8,7 +10,17 @@ namespace TodoApp.Tests;
 
 public class ToggleTodoTests : TestContext
 {
-    private static ITodoStore CreateStore() => new TodoStore();
+    private static ITodoStore CreateStore()
+    {
+        var connection = new SqliteConnection("DataSource=:memory:");
+        connection.Open();
+        var context = new TodoDbContext(
+            new DbContextOptionsBuilder<TodoDbContext>()
+                .UseSqlite(connection)
+                .Options);
+        context.Database.EnsureCreated();
+        return new TodoStore(context);
+    }
 
     [Fact]
     public void ToggleItem_CheckingCheckbox_AddsDoneClass()
