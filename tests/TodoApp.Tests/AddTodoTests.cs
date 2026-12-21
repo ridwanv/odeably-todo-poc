@@ -11,17 +11,32 @@ namespace TodoApp.Tests;
 
 public class AddTodoTests : TestContext
 {
-    private static ITodoStore CreateStore()
+    private readonly SqliteConnection _connection;
+    private readonly TodoDbContext _dbContext;
+
+    public AddTodoTests()
     {
-        var connection = new SqliteConnection("DataSource=:memory:");
-        connection.Open();
-        var context = new TodoDbContext(
+        _connection = new SqliteConnection("DataSource=:memory:");
+        _connection.Open();
+        _dbContext = new TodoDbContext(
             new DbContextOptionsBuilder<TodoDbContext>()
-                .UseSqlite(connection)
+                .UseSqlite(_connection)
                 .Options);
-        context.Database.EnsureCreated();
-        return new TodoStore(context);
+        _dbContext.Database.EnsureCreated();
     }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _dbContext.Dispose();
+            _connection.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private ITodoStore CreateStore() => new TodoStore(_dbContext);
 
     [Fact]
     public void AddItem_ValidTitle_AppearsAtBottomOfList()
